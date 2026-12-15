@@ -1,0 +1,23 @@
+name: gate
+
+# Required check for main. The rewrite has no code yet, so the gate runs the
+# repo's own scripts/check. Until a ticket adds that script, the gate fails
+# and nothing merges on its own.
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  gate:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Run scripts/check
+        run: |
+          if [ ! -x scripts/check ]; then
+            echo "scripts/check is missing or not executable. Add it in the first ticket for this repo."
+            exit 1
+          fi
+          scripts/check
